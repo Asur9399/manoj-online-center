@@ -1,0 +1,30 @@
+{
+  "name": "manoj-online-center-desktop",
+  "version": "12.0.0",
+  "description": "MANOJ ONLINE CENTER - Unified Windows PC Software (Owner + Staff Login) | Design by Rudra: @asur9399",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "in.manojonlinecenter.desktop",
+    "productName": "Manoj Online Center PC",
+    "files": [
+      "main.js",
+      "package.json",
+      "www/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "signAndEditExecutable": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  }
+}

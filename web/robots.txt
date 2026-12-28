@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Apna live domain (jaise https://manoj-online-point.yadavvishal936.workers.dev ya https://USERNAME.github.io/manoj-online-center) niche update karein
+Sitemap: https://manoj-online-point.yadavvishal936.workers.dev/sitemap.xml

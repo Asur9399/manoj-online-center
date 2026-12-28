@@ -1,0 +1,111 @@
+name: Build Customer, Owner & Staff APKs + Unified Shop PC Windows EXE
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-windows-exe:
+    name: Build Windows EXE (Unified Owner + Staff Login)
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Copy Web Files & Build Windows EXE
+        working-directory: desktop-exe
+        shell: pwsh
+        run: |
+          if (Test-Path www) { Remove-Item -Recurse -Force www }
+          Copy-Item -Recurse -Force ..\web www
+          npm install
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Manoj-Online-Center-PC-Windows-EXE
+          path: desktop-exe/dist/*.exe
+
+  build-android-apks:
+    name: Build Customer, Owner & Staff Android APKs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+      - name: Build Customer APK
+        run: |
+          mkdir -p apk-customer/www
+          cp -r web/* apk-customer/www/
+          cd apk-customer
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Manoj Online Center" "in.manojonlinecenter.customer" --web-dir www
+          npx cap add android && npx cap sync android
+          python3 -c 'p="android/app/src/main/res/values/styles.xml"; s=open(p).read(); s=s.replace("</style>", "<item name=\"android:fitsSystemWindows\">true</item><item name=\"android:windowOptOutEdgeToEdgeEnforcement\">true</item></style>"); open(p,"w").write(s)'
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Build Owner APK
+        run: |
+          mkdir -p apk-owner/www
+          cp -r web/* apk-owner/www/
+          cp web/owner.html apk-owner/www/index.html
+          cd apk-owner
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Manoj Owner Dashboard" "in.manojonlinecenter.owner" --web-dir www
+          npx cap add android && npx cap sync android
+          python3 -c 'p="android/app/src/main/res/values/styles.xml"; s=open(p).read(); s=s.replace("</style>", "<item name=\"android:fitsSystemWindows\">true</item><item name=\"android:windowOptOutEdgeToEdgeEnforcement\">true</item></style>"); open(p,"w").write(s)'
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Build Staff APK
+        run: |
+          mkdir -p apk-staff/www
+          cp -r web/* apk-staff/www/
+          cp web/staff.html apk-staff/www/index.html
+          cd apk-staff
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Manoj Staff Panel" "in.manojonlinecenter.staff" --web-dir www
+          npx cap add android && npx cap sync android
+          python3 -c 'p="android/app/src/main/res/values/styles.xml"; s=open(p).read(); s=s.replace("</style>", "<item name=\"android:fitsSystemWindows\">true</item><item name=\"android:windowOptOutEdgeToEdgeEnforcement\">true</item></style>"); open(p,"w").write(s)'
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Manoj-Customer-Android-APK
+          path: apk-customer/android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Manoj-Owner-Android-APK
+          path: apk-owner/android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Manoj-Staff-Android-APK
+          path: apk-staff/android/app/build/outputs/apk/debug/app-debug.apk
+
+  deploy-website:
+    name: Optional GitHub Pages Deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "web"
+      - id: deployment
+        uses: actions/deploy-pages@v4

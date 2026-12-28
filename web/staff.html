@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Staff Dashboard — MANOJ ONLINE CENTER</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: hidden; background: #F1F5F9; font-family: system-ui, -apple-system, sans-serif; }
+    .card { background: #fff; border: 1.5px solid #CBD5E1; border-radius: 16px; box-shadow: 0 4px 12px rgba(11,31,75,0.06); }
+    .btn { border-radius: 10px; font-weight: 700; cursor: pointer; transition: transform .1s; }
+    .btn:active { transform: scale(.97); }
+    .inp { border: 1.5px solid #CBD5E1; border-radius: 10px; background: #fff; font-size: 16px; }
+    .tab-on { background: #0B1F4B !important; color: #fff !important; }
+  
+    /* V22: Android APK Safe-Area Fix (No Status Bar Overlap) */
+    :root { --apk-top: 0px; --apk-bot: 0px; }
+    header { padding-top: max(env(safe-area-inset-top, 0px), var(--apk-top)) !important; }
+    body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--apk-bot)) !important; }
+
+  </style>
+
+  <script>
+    (function fixAndroidSafeArea() {
+      var isWebView = !!(window.Capacitor || /;\s*wv\)/i.test(navigator.userAgent || ""));
+      if (isWebView) {
+        document.documentElement.style.setProperty("--apk-top", "34px");
+        document.documentElement.style.setProperty("--apk-bot", "18px");
+      }
+    })();
+  </script>
+</head>
+<body class="min-h-screen flex flex-col text-slate-900">
+  <header class="sticky top-0 z-30 bg-[#0B1F4B] text-white border-b border-blue-900 shadow-md">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div>
+        <div class="font-extrabold text-sm sm:text-base tracking-wide">👥 MANOJ ONLINE CENTER — <span class="text-sky-300">STAFF PANEL</span></div>
+        <div class="text-[10px] text-blue-200">हाटा बाजार, गोरखपुर • Counter Operations Only</div>
+      </div>
+      <button id="stf-logout-btn" class="hidden btn bg-rose-500 text-white px-3 py-1.5 text-xs">Logout</button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Staff Login Box -->
+    <section id="login-sec" class="max-w-md mx-auto mt-6 card p-6 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="text-3xl">🧑‍💻</div>
+        <h1 class="text-xl font-extrabold text-[#0B1F4B]">Staff Login (स्टाफ लॉगिन)</h1>
+        <p class="text-xs text-slate-500">Owner द्वारा बनाया गया अपना Mobile नंबर और 4-अंकों का PIN डालें</p>
+      </div>
+      <form id="staff-login-form" class="space-y-3">
+        <input id="l-mob" required type="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10 अंकों का Staff Mobile *" class="inp w-full px-3 py-2.5 text-sm" />
+        <input id="l-pin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 अंकों का Staff PIN *" class="inp w-full px-3 py-2.5 text-sm" />
+        <button type="submit" class="btn w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 text-sm">🔓 Login to Counter Panel</button>
+      </form>
+      <div id="login-msg" class="text-xs text-center font-semibold text-rose-600"></div>
+      <div class="text-[11px] bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-slate-600">
+        <strong>Demo Test:</strong> बिना API URL के Demo Mode में कोई भी 10-digit मोबाइल (जैसे <code>9800000001</code>) और 4-digit PIN (<code>1234</code>) डालकर टेस्ट कर सकते हैं।
+      </div>
+    </section>
+
+    <!-- Logged-In Staff Workspace -->
+    <section id="work-sec" class="hidden space-y-4">
+      <div class="rounded-2xl bg-gradient-to-r from-[#0B1F4B] to-[#1D4ED8] text-white p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div id="stf-welcome" class="font-extrabold text-base sm:text-lg"></div>
+          <div class="text-xs text-blue-100">Orders, Print Queue, Counter POS &amp; Attendance (Owner Hisab Hidden)</div>
+        </div>
+        <div class="flex items-center gap-2"><span id="stf-autosync-badge" class="text-[10px] font-bold bg-emerald-500/20 border border-emerald-300/60 text-emerald-100 px-2.5 py-1 rounded-full">🟢 Auto-Sync (15s)</span><button id="stf-refresh-btn" class="btn bg-sky-400 text-slate-950 px-3.5 py-2 text-xs">🔄 Refresh</button></div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button data-st="orders" class="st-tab tab-on btn px-3.5 py-2 text-xs border border-slate-300 bg-white">📋 Orders Queue</button>
+        <button data-st="prints" class="st-tab btn px-3.5 py-2 text-xs border border-purple-300 bg-purple-50 text-purple-900">🖨️ Print Queue (A4/ZIP)</button>
+        <button data-st="pos" class="st-tab btn px-3.5 py-2 text-xs border border-emerald-300 bg-emerald-50 text-emerald-900">🖥️ Quick POS Bill</button>
+        <button data-st="forms" class="st-tab btn px-3.5 py-2 text-xs border border-blue-300 bg-blue-50 text-blue-900">📝 Form Auto-Fill</button>
+        <button data-st="crm" class="st-tab btn px-3.5 py-2 text-xs border border-teal-300 bg-teal-50 text-teal-900">🤝 Customer CRM</button>
+        <button data-st="att" class="st-tab btn px-3.5 py-2 text-xs border border-amber-300 bg-amber-50 text-amber-900">⏱️ My Attendance</button>
+      </div>
+
+      <!-- TAB 1: ORDERS -->
+      <div id="tab-orders" class="card p-4 space-y-3">
+        <h2 class="font-extrabold text-base text-[#0B1F4B]">📋 ग्राहक आवेदन (Update Status &amp; SRN)</h2>
+        <div id="stf-orders-list" class="space-y-2.5 text-xs"></div>
+      </div>
+
+      <!-- TAB 2: PRINT QUEUE -->
+      <div id="tab-prints" class="hidden card p-4 space-y-3">
+        <h2 class="font-extrabold text-base text-[#0B1F4B]">🖨️ लाइव प्रिंट क्यू (A4 / PDF / Photo / ZIP)</h2>
+        <div id="stf-prints-list" class="space-y-2.5 text-xs"></div>
+      </div>
+
+      <!-- TAB 3: QUICK POS BILL -->
+      <div id="tab-pos" class="hidden card p-4 space-y-3">
+        <h2 class="font-extrabold text-base text-[#0B1F4B]">🖥️ काउंटर POS रसीद (Counter Billing)</h2>
+        <form id="stf-pos-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <input id="pos-name" required type="text" placeholder="ग्राहक का नाम *" class="inp px-3 py-2" />
+          <input id="pos-mob" type="tel" maxlength="10" placeholder="मोबाइल नंबर" class="inp px-3 py-2" />
+          <input id="pos-item" required type="text" placeholder="सेवा / प्रिंट विवरण (e.g. 5 A4 Color + PAN) *" class="inp sm:col-span-2 px-3 py-2" />
+          <input id="pos-amt" required type="number" min="1" placeholder="कुल राशि ₹ (Total) *" class="inp px-3 py-2" />
+          <select id="pos-paymode" class="inp px-3 py-2 text-xs font-bold">
+            <option value="Cash">💵 Cash Payment</option>
+            <option value="Online UPI">📱 Pay Online (Generate UPI QR)</option>
+          </select>
+          <button type="submit" class="btn sm:col-span-2 bg-emerald-600 text-white py-2.5 text-xs">🧾 Proceed (Cash / Generate Online QR)</button>
+        </form>
+        <div id="stf-pos-log" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- TAB 6: COUNTER FORMS AUTO-FILL -->
+      <div id="tab-forms" class="hidden card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-extrabold text-base text-[#0B1F4B]">📝 Pending Counter Forms (1-Click Portal &amp; Auto-Fill)</h2>
+          <a href="./counter-form.html" target="_blank" rel="noopener noreferrer" class="btn bg-blue-100 text-blue-900 px-3 py-1 text-[11px]">🔗 Counter Form Link</a>
+        </div>
+        <div class="text-[11px] bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-blue-900">
+          <strong>🚀 Open Portal &amp; Auto-Fill</strong> दबाते ही ग्राहक का डेटा कॉपी होगा और सरकारी वेबसाइट खुल जाएगी — PC Chrome Extension से 1-क्लिक में फॉर्म भरें!
+        </div>
+        <div id="stf-forms-list" class="space-y-2.5 text-xs"></div>
+      </div>
+
+      <!-- TAB 5: CUSTOMER CRM -->
+      <div id="tab-crm" class="hidden card p-4 space-y-3">
+        <h2 class="font-extrabold text-base text-[#0B1F4B]">🤝 Customer CRM (ग्राहक फॉलो-अप &amp; लीड्स)</h2>
+        <form id="stf-crm-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <input id="sc-name" required type="text" placeholder="ग्राहक का नाम *" class="inp px-3 py-2" />
+          <input id="sc-mob" required type="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-अंकों का Mobile *" class="inp px-3 py-2" />
+          <input id="sc-service" required type="text" placeholder="काम / सेवा (PAN, आय, टिकट, प्रिंट...)*" class="inp px-3 py-2" />
+          <select id="sc-stage" class="inp px-3 py-2">
+            <option value="New Lead">New Lead</option>
+            <option value="Follow-up Call">Follow-up Call</option>
+            <option value="Docs Pending">Docs Pending</option>
+            <option value="In Process">In Process</option>
+            <option value="Converted">Converted</option>
+          </select>
+          <input id="sc-date" type="date" class="inp px-3 py-2" />
+          <input id="sc-notes" type="text" placeholder="नोट / रिमार्क" class="inp px-3 py-2" />
+          <button type="submit" class="btn sm:col-span-2 bg-teal-600 text-white py-2.5 text-xs">💾 Save Customer Lead</button>
+        </form>
+        <div id="stf-crm-list" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- TAB 4: ATTENDANCE -->
+      <div id="tab-att" class="hidden card p-4 space-y-3">
+        <h2 class="font-extrabold text-base text-[#0B1F4B]">⏱️ मेरी हाजिरी (Staff Attendance)</h2>
+        <div class="flex gap-2">
+          <button id="punch-in-btn" class="btn flex-1 bg-emerald-600 text-white py-2.5 text-xs">✅ Punch In (ड्यूटी शुरू)</button>
+          <button id="punch-out-btn" class="btn flex-1 bg-rose-600 text-white py-2.5 text-xs">🏁 Punch Out (ड्यूटी खत्म)</button>
+        </div>
+        <div id="stf-att-geo-msg" class="text-[11px] font-bold text-blue-800 bg-blue-50 border border-blue-200 rounded-xl p-2.5">📍 Attendance सिर्फ़ दुकान के 10m GPS Range के अंदर ही लगेगी।</div>
+        <div id="stf-att-log" class="space-y-1.5 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[#071535] text-white text-center py-3 px-3 text-[11px]">
+    <span>MANOJ ONLINE CENTER • हाटा बाजार, गोरखपुर • </span>
+    <a href="https://instagram.com/asur9399" target="_blank" rel="noopener noreferrer" class="text-amber-300 font-bold underline">⚡ Design by Rudra: @asur9399</a>
+  </footer>
+
+  <script>
+    const API_URL = "APNA_GOOGLE_APPS_SCRIPT_EXEC_URL";
+    let staffSession = null;
+    let orders = [{ token: "MOC-1001", name: "Demo Customer", mobile: "9839001122", service: "PAN Card", status: "Received", srn: "" }];
+    let prints = [{ id: "PRT-1041", name: "Rahul Verma", mobile: "9839001122", fileName: "Aadhaar_A4.zip", paper: "A4 ZIP", mode: "B&W", copies: 2, status: "Pending", url: "" }];
+    let attLog = [], posLog = [];
+    let shopUpi = "9793059441@upi";
+    let shopGeo = { lat: "", lng: "", radius: 10 };
+    let counterForms = [{ id: "FRM-1001", service: "Passport (पासपोर्ट)", portalUrl: "https://www.passportindia.gov.in/", fullName: "Rahul Kumar Yadav", fatherName: "Ram Prasad Yadav", motherName: "Sunita Devi", dob: "1998-05-14", gender: "Male", mobile: "9839001122", email: "rahul@example.com", address: "Hata Bazar, Gorakhpur", district: "Gorakhpur", state: "Uttar Pradesh", pinCode: "273001", notes: "Normal Passport", status: "Pending", handledBy: "" }];
+    let crmLeads = [{ id: "CRM-1001", name: "Ramesh Yadav", mobile: "9839002211", service: "PAN + Driving License", stage: "Follow-up Call", followup: "", assigned: "Staff", notes: "Aadhaar copy pending" }];
+
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    async function api(p) {
+      if (!API_URL) return { ok: false, demo: true };
+      const r = await fetch(API_URL, { method: "POST", body: new URLSearchParams(p) });
+      return r.json();
+    }
+
+    function render() {
+      document.getElementById("stf-orders-list").innerHTML = orders.length ? orders.map(o => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-[#0B1F4B]">${esc(o.token)} — ${esc(o.service)}</div>
+            <div class="text-[11px] text-slate-600">👤 ${esc(o.name)} (${esc(o.mobile)})</div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <select data-otok="${esc(o.token)}" class="o-stat inp px-2 py-1 text-xs font-bold">
+              ${["Received","Processing","Ready","Delivered"].map(s => `<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+            </select>
+            <input data-osrn="${esc(o.token)}" value="${esc(o.srn)}" placeholder="SRN No." class="o-srn inp px-2 py-1 text-xs w-28" />
+            <button type="button" data-qr-tok="${esc(o.token)}" data-qr-name="${esc(o.name)}" data-qr-svc="${esc(o.service)}" class="o-qr-btn btn bg-blue-600 text-white px-2.5 py-1 text-[11px]">📱 Pay QR</button>
+          </div>
+        </div>`).join("") : `<div class="text-slate-500">कोई ऑर्डर नहीं है।</div>`;
+
+      document.getElementById("stf-prints-list").innerHTML = prints.length ? prints.map(p => `
+        <div class="p-3 rounded-xl border border-purple-200 bg-purple-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-[#0B1F4B]">${esc(p.id)} — ${esc(p.fileName)} <span class="text-purple-700">(${esc(p.status)})</span></div>
+            <div class="text-[11px] text-slate-600">👤 ${esc(p.name)} (${esc(p.mobile)}) • ${esc(p.paper)} • ${esc(p.mode)} x${p.copies}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button data-pid="${esc(p.id)}" data-pst="Printed" class="p-act btn bg-emerald-600 text-white px-3 py-1.5 text-[11px]">🖨️ Print (A4)</button>
+            ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="btn bg-blue-600 text-white px-2.5 py-1.5 text-[11px]">📂 Drive</a>` : ""}
+            <button data-pid="${esc(p.id)}" data-pst="Cancelled" class="p-act btn bg-rose-600 text-white px-2.5 py-1.5 text-[11px]">❌ Cancel</button>
+          </div>
+        </div>`).join("") : `<div class="text-slate-500">कोई प्रिंट जॉब नहीं है।</div>`;
+
+      document.getElementById("stf-att-log").innerHTML = attLog.length ? attLog.map(a => {
+        const isIn = /in/i.test(String(a.type || ""));
+        return `<div class="p-2.5 rounded-lg border ${isIn ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"} flex items-center justify-between">
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isIn ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}">${esc(a.type)}</span>
+          <span class="font-semibold text-slate-700">${esc(a.time)}</span>
+        </div>`;
+      }).join("") : `<div class="text-slate-500 text-center py-3">अभी तक कोई Punch In / Punch Out रिकॉर्ड नहीं है।</div>`;
+      document.getElementById("stf-pos-log").innerHTML = posLog.map(b => `<div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200 flex justify-between"><span><strong>${esc(b.token)}</strong> — ${esc(b.name)} (${esc(b.item)})</span><strong class="text-emerald-700">₹${b.amt}</strong></div>`).join("");
+    }
+
+    async function loadLive() {
+      if (!staffSession) return;
+      const r = await api({ action: "staff_login", mobile: staffSession.mobile, pin: staffSession.pin });
+      if (r.ok) {
+        if (Array.isArray(r.orders) && r.orders.length > 1) orders = r.orders.slice(1).filter(x => x[0]).reverse().map(x => ({ token: x[0], name: x[2], mobile: x[3], service: x[6], status: x[8], srn: x[9] }));
+        if (Array.isArray(r.prints) && r.prints.length > 1) prints = r.prints.slice(1).filter(x => x[0]).reverse().map(x => ({ id: x[0], name: x[2], mobile: x[3], fileName: x[4], paper: x[5], mode: x[6], copies: x[7], status: x[10], url: x[11] }));
+        if (Array.isArray(r.counterForms) && r.counterForms.length > 1) counterForms = r.counterForms.slice(1).filter(x => x[0]).reverse().map(x => ({ id: x[0], date: x[1], service: x[2], portalUrl: x[3], fullName: x[4], fatherName: x[5], motherName: x[6], dob: x[7], gender: x[8], mobile: x[9], email: x[10], address: x[11], district: x[12], state: x[13], pinCode: x[14], notes: x[15], status: x[16] || 'Pending', handledBy: x[17] || '' }));
+        if (Array.isArray(r.crm) && r.crm.length > 1) crmLeads = r.crm.slice(1).filter(x => x[0]).reverse().map(x => ({ id: x[0], date: x[1], name: x[2], mobile: x[3], area: x[4], service: x[5], stage: x[6], followup: x[7], assigned: x[8], notes: x[9] }));
+        if (r.shopUpi) shopUpi = r.shopUpi;
+        if (r.shopGeo && r.shopGeo.lat) { shopGeo = r.shopGeo; const gm = document.getElementById("stf-att-geo-msg"); if (gm) gm.textContent = `📍 Shop GPS Lock Active: सिर्फ़ दुकान से ${shopGeo.radius || 10}m के अंदर Punch In/Out होगा।`; }
+        if (Array.isArray(r.attendance) && r.attendance.length > 1) {
+          attLog = r.attendance.slice(1).filter(x => x[0] && (String(x[0]).includes(staffSession.id) || String(x[0]).includes(staffSession.name))).reverse().map(x => ({ time: x[1], type: x[2] }));
+        }
+      }
+if (window.mocCheckAlerts) window.mocCheckAlerts({ orders, prints, counterForms });
+              render();
+      if (typeof renderCrm === "function") renderCrm();
+      if (typeof renderCounterForms === "function") renderCounterForms();
+    }
+
+    document.getElementById("staff-login-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const mobile = document.getElementById("l-mob").value.trim();
+      const pin = document.getElementById("l-pin").value.trim();
+      const msg = document.getElementById("login-msg");
+      msg.textContent = "Checking...";
+      if (API_URL) {
+        const r = await api({ action: "staff_login", mobile, pin });
+        if (!r.ok) { msg.textContent = r.error || "Login failed"; return; }
+        staffSession = { ...r.staff, mobile, pin };
+      } else {
+        staffSession = { id: "STF-DEMO", name: "Counter Staff", role: "Counter Operator", mobile, pin };
+      }
+      msg.textContent = "";
+      document.getElementById("login-sec").classList.add("hidden");
+      document.getElementById("work-sec").classList.remove("hidden");
+      document.getElementById("stf-logout-btn").classList.remove("hidden");
+      document.getElementById("stf-welcome").textContent = `नमस्ते ${staffSession.name} (${staffSession.role})`;
+      loadLive();
+    });
+
+    document.getElementById("stf-logout-btn").addEventListener("click", () => {
+      try { sessionStorage.removeItem("moc_pc_staff"); } catch {}
+      if (location.search.includes("pc=1") || navigator.userAgent.includes("Electron")) { location.href = "./pc-login.html"; return; } staffSession = null; location.reload(); });
+    document.getElementById("stf-refresh-btn").addEventListener("click", loadLive);
+
+    document.querySelectorAll(".st-tab").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".st-tab").forEach(x => x.classList.remove("tab-on"));
+      b.classList.add("tab-on");
+      ["orders","prints","pos","forms","crm","att"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", b.dataset.st !== t));
+    }));
+
+    
+    document.getElementById("stf-orders-list").addEventListener("click", e => {
+      const b = e.target.closest(".o-qr-btn");
+      if (!b) return;
+      const amtStr = prompt(`${b.dataset.qrName} (${b.dataset.qrSvc}) से कितनी राशि (₹) लेनी है?`, "50");
+      if (amtStr === null) return;
+      const amt = Number(amtStr) || 0;
+      if (amt <= 0) return;
+      _pendingPos = { token: b.dataset.qrTok, name: b.dataset.qrName, mob: "", item: b.dataset.qrSvc, amt, payMode: "Online UPI" };
+      const uri = "upi://pay?pa=" + encodeURIComponent(shopUpi) + "&pn=" + encodeURIComponent("MANOJ ONLINE CENTER") + "&am=" + amt + "&tn=" + encodeURIComponent(b.dataset.qrTok) + "&cu=INR";
+      document.getElementById("stf-qr-meta").textContent = b.dataset.qrName + " • " + b.dataset.qrTok + " (" + b.dataset.qrSvc + ")";
+      document.getElementById("stf-qr-amt").textContent = "₹" + amt;
+      document.getElementById("stf-qr-img").src = "https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=6&data=" + encodeURIComponent(uri);
+      document.getElementById("stf-upi-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("stf-orders-list").addEventListener("change", async e => {
+      const tok = e.target.dataset.otok || e.target.dataset.osrn;
+      if (!tok || !staffSession) return;
+      const field = e.target.dataset.otok ? "status" : "srn";
+      const o = orders.find(x => x.token === tok);
+      if (o) o[field] = e.target.value;
+      if (API_URL) await api({ action: "staff_action", mobile: staffSession.mobile, pin: staffSession.pin, op: "order_update", token: tok, field, value: e.target.value });
+    });
+
+    document.getElementById("stf-prints-list").addEventListener("click", async e => {
+      const b = e.target.closest(".p-act");
+      if (!b || !staffSession) return;
+      const p = prints.find(x => x.id === b.dataset.pid);
+      if (!p) return;
+      p.status = b.dataset.pst;
+      render();
+      if (API_URL) await api({ action: "staff_action", mobile: staffSession.mobile, pin: staffSession.pin, op: "print_status", id: p.id, status: p.status });
+      if (p.status === "Printed" && p.url) window.open(p.url, "_blank", "noopener,noreferrer");
+    });
+
+    let _pendingPos = null;
+    async function finalizeStaffPos(bill) {
+      posLog.unshift(bill);
+      if (API_URL && staffSession) await api({ action: "staff_action", mobile: staffSession.mobile, pin: staffSession.pin, op: "pos_bill", token: bill.token, custName: bill.name, custMobile: bill.mob, items: bill.item, total: bill.amt, paid: bill.amt, payMode: bill.payMode });
+      render();
+      const w = window.open("", "_blank");
+      if (w) { w.document.write(`<html><body style="font-family:monospace;padding:16px"><h3>MANOJ ONLINE CENTER</h3><div>Token: ${bill.token}</div><div>Customer: ${bill.name}</div><div>Work: ${bill.item}</div><div>Mode: ${bill.payMode}</div><div><strong>Paid: Rs.${bill.amt}</strong></div><hr/><small>Handled By: ${staffSession ? staffSession.name : "Staff"} | Design by Rudra: @asur9399</small></body></html>`); w.document.close(); w.focus(); setTimeout(() => w.print(), 200); }
+    }
+    document.getElementById("stf-pos-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const bill = {
+        token: "POS-" + Math.floor(1000 + Math.random() * 9000),
+        name: document.getElementById("pos-name").value.trim(),
+        mob: document.getElementById("pos-mob").value.trim(),
+        item: document.getElementById("pos-item").value.trim(),
+        amt: Number(document.getElementById("pos-amt").value) || 0,
+        payMode: document.getElementById("pos-paymode")?.value || "Cash"
+      };
+      e.target.reset();
+      if (bill.payMode === "Online UPI") {
+        _pendingPos = bill;
+        const uri = "upi://pay?pa=" + encodeURIComponent(shopUpi) + "&pn=" + encodeURIComponent("MANOJ ONLINE CENTER") + "&am=" + bill.amt + "&tn=" + encodeURIComponent(bill.token) + "&cu=INR";
+        document.getElementById("stf-qr-meta").textContent = bill.name + " • " + bill.token;
+        document.getElementById("stf-qr-amt").textContent = "₹" + bill.amt;
+        document.getElementById("stf-qr-img").src = "https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=6&data=" + encodeURIComponent(uri);
+        document.getElementById("stf-upi-modal").classList.remove("hidden");
+      } else {
+        await finalizeStaffPos(bill);
+      }
+    });
+    document.getElementById("stf-qr-close")?.addEventListener("click", () => { document.getElementById("stf-upi-modal")?.classList.add("hidden"); _pendingPos = null; });
+    document.getElementById("stf-qr-confirm")?.addEventListener("click", async () => {
+      document.getElementById("stf-upi-modal")?.classList.add("hidden");
+      if (_pendingPos) { const b = _pendingPos; _pendingPos = null; await finalizeStaffPos(b); }
+    });
+
+    function haversineM(lat1, lon1, lat2, lon2) {
+      const R = 6371000, rad = d => d * Math.PI / 180;
+      const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+      const a = Math.sin(dLat/2)**2 + Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function doPunch(type) {
+      const gm = document.getElementById("stf-att-geo-msg");
+      if (!navigator.geolocation) {
+        if (gm) gm.textContent = "❌ GPS support nahi hai — bina shop location ke attendance nahi lagegi।";
+        return;
+      }
+      if (gm) gm.textContent = "📡 Aapki live GPS location verify ho rahi hai...";
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        if (shopGeo && shopGeo.lat && shopGeo.lng) {
+          const dist = haversineM(Number(shopGeo.lat), Number(shopGeo.lng), lat, lng);
+          const rad = Number(shopGeo.radius || 10);
+          if (dist > rad) {
+            if (gm) gm.textContent = `❌ Blocked! Aap dukaan se ${Math.round(dist)}m door hain (Allowed: ${rad}m). Dukaan ke andar aakar try karein।`;
+            return;
+          }
+        }
+        if (API_URL && staffSession) {
+          const r = await api({ action: "staff_action", mobile: staffSession.mobile, pin: staffSession.pin, op: "attendance", punchType: type, lat: String(lat), lng: String(lng) });
+          if (!r.ok) {
+            if (gm) gm.textContent = "❌ " + (r.error || "Attendance failed");
+            return;
+          }
+          if (gm) gm.textContent = `✅ ${type} verified${r.distNote || ""}!`;
+          attLog.unshift({ type: type + (r.distNote || ""), time: new Date().toLocaleString("en-IN") });
+        } else {
+          if (gm) gm.textContent = `✅ ${type} (Demo GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+          attLog.unshift({ type: type + " [GPS OK]", time: new Date().toLocaleString("en-IN") });
+        }
+        render();
+      }, err => {
+        if (gm) gm.textContent = "❌ Location ON karein aur Allow dabayein (" + err.message + ")";
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+    }
+    document.getElementById("punch-in-btn").addEventListener("click", () => doPunch("Punch In"));
+    document.getElementById("punch-out-btn").addEventListener("click", () => doPunch("Punch Out"));
+  
+
+
+    function renderCounterForms() {
+      const el = document.getElementById("stf-forms-list");
+      const tabBtn = document.querySelector('[data-tab="forms"]');
+      const pendCount = counterForms.filter(x => x.status === "Pending").length;
+      if (tabBtn) tabBtn.textContent = pendCount > 0 ? `📝 Form Auto-Fill (${pendCount})` : "📝 Form Auto-Fill";
+      if (!el) return;
+      el.innerHTML = counterForms.length ? counterForms.map(f => `
+        <div class="p-3 rounded-xl border ${f.status === "Pending" ? "border-blue-300 bg-blue-50/40" : "border-emerald-200 bg-emerald-50/40"} space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-sm font-black text-[#0B1F4B]">👤 ${esc(f.fullName || "Customer")}</span>
+                <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">📌 ${esc(f.service)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${f.status === "Pending" ? "bg-amber-100 text-amber-900" : "bg-emerald-600 text-white"}">${esc(f.status)}</span>
+              </div>
+              <div class="text-[10px] text-slate-500 font-bold">ID: ${esc(f.id)} • 📞 ${esc(f.mobile)}</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-cf-open="${esc(f.id)}" class="cf-open-btn btn bg-blue-600 text-white px-3 py-1.5 text-[11px]">🚀 Open Portal &amp; Auto-Fill</button>
+              <button type="button" data-cf-csc="${esc(f.id)}" class="cf-csc-btn btn bg-indigo-700 text-white px-2.5 py-1.5 text-[11px]">🏛️ CSC Portal</button>
+              <button type="button" data-cf-done="${esc(f.id)}" class="cf-done-btn btn bg-emerald-600 text-white px-2.5 py-1.5 text-[11px]">✅ Complete</button>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-1">
+            <div>🎂 DOB: <strong>${esc(f.dob)}</strong> (${esc(f.gender)}) ${f.email ? "• ✉️ " + esc(f.email) : ""}</div>
+            <div>👨‍👩‍👦 Father: <strong>${esc(f.fatherName)}</strong> ${f.motherName ? "| Mother: " + esc(f.motherName) : ""}</div>
+            <div class="sm:col-span-2">📍 ${esc(f.address)}, ${esc(f.district)}, ${esc(f.state)} - ${esc(f.pinCode)}</div>
+          </div>
+          <div class="flex flex-wrap gap-1 pt-0.5">
+            <button type="button" data-copy-txt="${esc(f.fullName)}" class="cf-copy-btn px-2 py-0.5 rounded-md bg-white border border-slate-300 text-[10px] font-bold text-slate-700">📋 Name</button>
+            <button type="button" data-copy-txt="${esc(f.fatherName)}" class="cf-copy-btn px-2 py-0.5 rounded-md bg-white border border-slate-300 text-[10px] font-bold text-slate-700">📋 Father</button>
+            <button type="button" data-copy-txt="${esc(f.dob)}" class="cf-copy-btn px-2 py-0.5 rounded-md bg-white border border-slate-300 text-[10px] font-bold text-slate-700">📋 DOB</button>
+            <button type="button" data-copy-txt="${esc(f.mobile)}" class="cf-copy-btn px-2 py-0.5 rounded-md bg-white border border-slate-300 text-[10px] font-bold text-slate-700">📋 Mobile</button>
+            <button type="button" data-copy-txt="${esc((f.address || "") + ", " + (f.district || "") + " - " + (f.pinCode || ""))}" class="cf-copy-btn px-2 py-0.5 rounded-md bg-white border border-slate-300 text-[10px] font-bold text-slate-700">📋 Address</button>
+          </div>
+          ${f.notes ? `<div class="text-[11px] text-slate-500">📝 ${esc(f.notes)}</div>` : ""}
+        </div>`).join("") : `<div class="text-slate-500">अभी कोई Pending Counter Form नहीं है।</div>`;
+    }
+
+    document.getElementById("stf-forms-list")?.addEventListener("click", async e => {
+      const cp = e.target.closest(".cf-copy-btn");
+      if (cp) {
+        try { await navigator.clipboard.writeText(cp.dataset.copyTxt || ""); cp.textContent = "✅ Copied!"; setTimeout(() => renderCounterForms(), 900); } catch {}
+        return;
+      }
+      const ob = e.target.closest(".cf-open-btn");
+      if (ob) {
+        const f = counterForms.find(x => x.id === ob.dataset.cfOpen);
+        if (!f) return;
+        const json = JSON.stringify({ _type: "MOC_AUTOFILL", ...f });
+        try { await navigator.clipboard.writeText(json); } catch {}
+        alert("✅ Customer data clipboard me copy ho gaya!\n\nAb Govt Website khul rahi hai — wahan login karke Chrome Extension me 'Auto-Fill Form Now' dabayein.");
+        if (f.portalUrl) window.open(f.portalUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+      const cb = e.target.closest(".cf-csc-btn");
+      if (cb) {
+        const f = counterForms.find(x => x.id === cb.dataset.cfCsc);
+        if (!f) return;
+        try { await navigator.clipboard.writeText(JSON.stringify({ _type: "MOC_AUTOFILL", ...f })); } catch {}
+        alert("✅ Customer data copy ho gaya!\n\nAb CSC Digital Seva Portal khul raha hai — apni CSC ID se login karke service form kholein aur Chrome Extension me 'Auto-Fill This Page' dabayein.");
+        window.open("https://digitalseva.csc.gov.in/", "_blank", "noopener,noreferrer");
+        return;
+      }
+      const db = e.target.closest(".cf-done-btn");
+      if (db) {
+        const f = counterForms.find(x => x.id === db.dataset.cfDone);
+        if (!f) return;
+        f.status = "Completed";
+        renderCounterForms();
+        if (API_URL && staffSession) await api({ action: "staff_action", mobile: staffSession.mobile, pin: staffSession.pin, op: "counter_form_status", id: f.id, status: "Completed" });
+      }
+    });
+
+    function renderCrm() {
+      const el = document.getElementById("stf-crm-list");
+      if (!el) return;
+      el.innerHTML = crmLeads.length ? crmLeads.map(x => {
+        const wa = encodeURIComponent(`नमस्ते ${x.name} जी, MANOJ ONLINE CENTER (हाटा बाजार, गोरखपुर) से आपके ${x.service} के काम के संबंध में संपर्क कर रहे हैं।`);
+        return `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-[#0B1F4B]">${esc(x.name)} (${esc(x.mobile)}) • <span class="text-teal-700">${esc(x.id)}</span></div>
+            <div class="text-slate-700">📌 ${esc(x.service)} ${x.followup ? "• 📅 " + esc(x.followup) : ""}</div>
+            ${x.notes ? `<div class="text-[11px] text-slate-500">📝 ${esc(x.notes)}</div>` : ""}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select data-sc-id="${esc(x.id)}" class="sc-stage inp px-2 py-1 text-xs">
+              ${["New Lead","Follow-up Call","Docs Pending","In Process","Converted"].map(s => `<option ${x.stage===s?"selected":""}>${s}</option>`).join("")}
+            </select>
+            <a href="tel:${esc(x.mobile)}" class="btn bg-blue-600 text-white px-2.5 py-1 text-[11px]">📞 Call</a>
+            <a href="https://wa.me/91${esc(x.mobile)}?text=${wa}" target="_blank" rel="noopener noreferrer" class="btn bg-emerald-600 text-white px-2.5 py-1 text-[11px]">💬 WhatsApp</a>
+          </div>
+        </div>`;
+      }).join("") : `<div class="text-slate-500">कोई CRM लीड नहीं है।</div>`;
+    }
+
+    document.getElementById("stf-crm-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const lead = {
+        id: "CRM-" + Math.floor(1000 + Math.random() * 9000),
+        name: document.getElementById("sc-name").value.trim(),
+        mobile: document.getElementById("sc-mob").value.trim(),
+        service: document.getElementById("sc-service").value.trim(),
+        stage: document.getElementById("sc-stage").value,
+        followup: document.getElementById("sc-date").value,
+        notes: document.getElementById("sc-notes").value.trim(),
+        assigned: staffSession ? staffSession.name : "Staff"
+      };
+      crmLeads.unshift(lead);
+      if (API_URL && staffSession) api({ action: "staff_action", mobile: staffSession.mobile, pin: staffSession.pin, op: "crm_save", ...lead });
+      e.target.reset();
+      renderCrm();
+    });
+
+    document.getElementById("stf-crm-list").addEventListener("change", e => {
+      const sel = e.target.closest(".sc-stage");
+      if (!sel) return;
+      const l = crmLeads.find(x => x.id === sel.dataset.scId);
+      if (!l) return;
+      l.stage = sel.value;
+      if (API_URL && staffSession) api({ action: "staff_action", mobile: staffSession.mobile, pin: staffSession.pin, op: "crm_save", ...l });
+    });
+
+
+    let _stfBusy = false;
+    async function runStaffAutoSync() {
+      if (!staffSession || !API_URL || _stfBusy) return;
+      
+      const ae = document.activeElement;
+      if (ae && ae.matches && ae.matches("input,select,textarea")) return;
+      _stfBusy = true;
+      try {
+        await loadLive();
+        const b = document.getElementById("stf-autosync-badge");
+        if (b) b.textContent = "🟢 Auto-Sync: " + new Date().toLocaleTimeString("en-IN", { hour12: true });
+      } finally { _stfBusy = false; }
+    }
+    setInterval(runStaffAutoSync, 8000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") runStaffAutoSync(); });
+    window.addEventListener("online", () => runStaffAutoSync());
+
+    (function autoPcStaffLogin() {
+      try {
+        const raw = sessionStorage.getItem("moc_pc_staff");
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d && d.mobile && d.pin) {
+          document.getElementById("l-mob").value = d.mobile;
+          document.getElementById("l-pin").value = d.pin;
+          document.getElementById("staff-login-form").dispatchEvent(new Event("submit", { cancelable: true }));
+        }
+      } catch {}
+    })();
+  </script>
+<script src="assets/auth.js"></script>
+
+  <!-- V22: Staff Counter Dynamic UPI QR Modal -->
+  <div id="stf-upi-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 text-center space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">📱 SCAN TO PAY (UPI QR)</span>
+        <button type="button" id="stf-qr-close" class="text-slate-500 font-black text-lg px-2">✕</button>
+      </div>
+      <div id="stf-qr-meta" class="font-extrabold text-sm text-[#0B1F4B]"></div>
+      <div id="stf-qr-amt" class="text-2xl font-black text-emerald-700"></div>
+      <img id="stf-qr-img" src="" alt="UPI QR" class="w-56 h-56 mx-auto rounded-xl border-2 border-slate-200 p-2" />
+      <button type="button" id="stf-qr-confirm" class="btn w-full bg-emerald-600 text-white py-2.5 text-xs">✅ Payment Received &amp; Print Slip</button>
+    </div>
+  </div>
+<script src="assets/notify.js"></script>
+</body>
+</html>

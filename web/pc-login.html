@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Shop PC Login — MANOJ ONLINE CENTER</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100vh; background: linear-gradient(135deg, #071535 0%, #0B1F4B 55%, #1D4ED8 100%); font-family: system-ui, -apple-system, sans-serif; }
+    .card { background: #fff; border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+    .inp { border: 1.5px solid #CBD5E1; border-radius: 12px; font-size: 15px; outline: none; }
+    .inp:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    .tab-active { background: #0B1F4B; color: #fff; }
+    .tab-idle { background: #F1F5F9; color: #334155; }
+  
+    /* V22: Android APK Safe-Area Fix (No Status Bar Overlap) */
+    :root { --apk-top: 0px; --apk-bot: 0px; }
+    header { padding-top: max(env(safe-area-inset-top, 0px), var(--apk-top)) !important; }
+    body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--apk-bot)) !important; }
+
+  </style>
+
+  <script>
+    (function fixAndroidSafeArea() {
+      var isWebView = !!(window.Capacitor || /;\s*wv\)/i.test(navigator.userAgent || ""));
+      if (isWebView) {
+        document.documentElement.style.setProperty("--apk-top", "34px");
+        document.documentElement.style.setProperty("--apk-bot", "18px");
+      }
+    })();
+  </script>
+</head>
+<body class="flex flex-col min-h-screen text-slate-900">
+  <main class="flex-1 flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-6 sm:p-7 space-y-5">
+      <div class="text-center space-y-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-extrabold">🖥️ SHOP PC DESKTOP SOFTWARE</div>
+        <h1 class="text-2xl font-black text-[#0B1F4B] tracking-tight">MANOJ ONLINE CENTER</h1>
+        <p class="text-xs text-slate-500">हाटा बाजार, गोरखपुर • एक ही PC App में Owner और Staff Login</p>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+        <button id="btn-tab-staff" type="button" class="tab-active py-2.5 rounded-lg text-xs font-extrabold transition">👨‍💼 Staff Login</button>
+        <button id="btn-tab-owner" type="button" class="tab-idle py-2.5 rounded-lg text-xs font-extrabold transition">👑 Owner Login</button>
+      </div>
+
+      <!-- STAFF LOGIN FORM -->
+      <form id="pc-staff-form" class="space-y-3">
+        <div class="text-[11px] bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 text-indigo-900">
+          <strong>Staff Counter Mode:</strong> सिर्फ़ Orders, Print Queue (A4/ZIP), Quick POS और Attendance खुलेगा। Owner का हिसाब-किताब सुरक्षित रहेगा।
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Staff Mobile Number *</label>
+          <input id="s-mob" required type="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10 अंकों का Mobile नंबर" class="inp w-full px-3.5 py-2.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Staff 4-Digit PIN *</label>
+          <input id="s-pin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Owner द्वारा दिया गया 4-Digit PIN" class="inp w-full px-3.5 py-2.5" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow">🔓 Staff Dashboard खोलें</button>
+      </form>
+
+      <!-- OWNER LOGIN FORM -->
+      <form id="pc-owner-form" class="hidden space-y-3">
+        <div class="text-[11px] bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-950">
+          <strong>Owner Master Mode:</strong> पूरा Admin Control — Orders, Print Queue, कमाई/खर्च, Staff मैनेजर और Password Settings।
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Owner Password / PIN *</label>
+          <input id="o-key" required type="password" minlength="4" maxlength="32" placeholder="Owner Password या PIN डालें" class="inp w-full px-3.5 py-2.5" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#0B1F4B] hover:bg-blue-950 text-white font-extrabold text-sm shadow">👑 Owner Dashboard खोलें</button>
+      </form>
+
+      <div id="pc-msg" class="text-xs text-center font-bold text-rose-600 min-h-[16px]"></div>
+
+      <div class="text-[11px] text-slate-500 text-center border-t border-slate-200 pt-3">
+        Demo Test: Staff Mobile <code>9800000001</code> + PIN <code>1234</code> • Owner Default PIN <code>1234</code>
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center py-3 px-3 text-[11px] text-blue-100">
+    <span>MANOJ ONLINE CENTER • हाटा बाजार, गोरखपुर • </span>
+    <a href="https://instagram.com/asur9399" target="_blank" rel="noopener noreferrer" class="text-amber-300 font-bold underline">⚡ Design by Rudra: @asur9399</a>
+  </footer>
+
+  <script>
+    const API_URL = "APNA_GOOGLE_APPS_SCRIPT_EXEC_URL";
+    const msgEl = document.getElementById("pc-msg");
+    const staffTab = document.getElementById("btn-tab-staff");
+    const ownerTab = document.getElementById("btn-tab-owner");
+    const staffForm = document.getElementById("pc-staff-form");
+    const ownerForm = document.getElementById("pc-owner-form");
+
+    function switchMode(mode) {
+      msgEl.textContent = "";
+      const isStaff = mode === "staff";
+      staffForm.classList.toggle("hidden", !isStaff);
+      ownerForm.classList.toggle("hidden", isStaff);
+      staffTab.className = (isStaff ? "tab-active" : "tab-idle") + " py-2.5 rounded-lg text-xs font-extrabold transition";
+      ownerTab.className = (!isStaff ? "tab-active" : "tab-idle") + " py-2.5 rounded-lg text-xs font-extrabold transition";
+    }
+    staffTab.addEventListener("click", () => switchMode("staff"));
+    ownerTab.addEventListener("click", () => switchMode("owner"));
+
+    async function callApi(params) {
+      if (!API_URL) return { ok: false, demo: true };
+      const r = await fetch(API_URL, { method: "POST", body: new URLSearchParams(params) });
+      return r.json();
+    }
+
+    staffForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      msgEl.textContent = "Checking Staff Login...";
+      const mobile = document.getElementById("s-mob").value.trim();
+      const pin = document.getElementById("s-pin").value.trim();
+      if (API_URL) {
+        try {
+          const r = await callApi({ action: "staff_login", mobile, pin });
+          if (!r.ok) { msgEl.textContent = r.error || "गलत Staff Mobile या PIN"; return; }
+        } catch {
+          msgEl.textContent = "Internet / Server connect नहीं हो पाया"; return;
+        }
+      }
+      sessionStorage.setItem("moc_pc_staff", JSON.stringify({ mobile, pin }));
+      location.href = "./staff.html?pc=1";
+    });
+
+    ownerForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      msgEl.textContent = "Checking Owner Password...";
+      const key = document.getElementById("o-key").value.trim();
+      if (API_URL) {
+        try {
+          const r = await callApi({ action: "sync", key });
+          if (!r.ok) { msgEl.textContent = r.error || "गलत Owner Password"; return; }
+        } catch {
+          msgEl.textContent = "Internet / Server connect नहीं हो पाया"; return;
+        }
+      } else {
+        let savedPin = "1234";
+        try {
+          const st = JSON.parse(localStorage.getItem("manoj_online_center_v4_state") || "{}");
+          if (st.ownerPin) savedPin = st.ownerPin;
+        } catch {}
+        if (key !== savedPin) { msgEl.textContent = "गलत Owner PIN (Demo Default: 1234)"; return; }
+      }
+      sessionStorage.setItem("moc_pc_owner_key", key);
+      location.href = "./owner.html?pc=1";
+    });
+  </script>
+<script src="assets/auth.js"></script>
+</body>
+</html>

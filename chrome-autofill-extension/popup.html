@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { width: 320px; font-family: system-ui, sans-serif; margin: 0; padding: 14px; background: #F8FAFC; color: #0F172A; }
+    h3 { margin: 0 0 6px; font-size: 14px; color: #0B1F4B; }
+    p { margin: 0 0 10px; font-size: 11px; color: #475569; line-height: 1.4; }
+    #cust-box { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; font-size: 11px; color: #1E3A8A; }
+    .row { display: flex; gap: 6px; }
+    button { width: 100%; padding: 10px; border: 0; border-radius: 10px; background: #2563EB; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; }
+    button:hover { background: #1D4ED8; }
+    #load-btn { background: #0F172A; font-size: 11px; padding: 7px; margin-bottom: 8px; }
+    #load-btn:hover { background: #1E293B; }
+    #status { margin-top: 10px; font-size: 12px; font-weight: 700; min-height: 18px; line-height: 1.35; }
+    .foot { margin-top: 10px; font-size: 10px; color: #64748B; text-align: center; }
+  </style>
+</head>
+<body>
+  <h3>⚡ MANOJ ONLINE Auto-Fill (Govt + CSC)</h3>
+  <p>CSC ID ya Govt site me login karke form page kholein, phir neeche button dabayein (multi-page forms par har step par kaam karega):</p>
+  <div id="cust-box">Loading active customer...</div>
+  <button id="load-btn">📋 Dashboard se Naya Customer Load Karein</button>
+  <button id="fill-btn">⚡ Auto-Fill This Page</button>
+  <div id="status"></div>
+  <div class="foot">Design by Rudra: @asur9399</div>
+  <script src="popup.js"></script>
+</body>
+</html>

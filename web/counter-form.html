@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Counter Form — MANOJ ONLINE CENTER</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #F1F5F9; font-family: system-ui, -apple-system, sans-serif; }
+    .inp { border: 1.5px solid #CBD5E1; border-radius: 12px; background: #fff; font-size: 15px; width: 100%; padding: 10px 12px; outline: none; }
+    .inp:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-900">
+  <header class="bg-[#0B1F4B] text-white px-4 py-3 shadow-md">
+    <div class="max-w-lg mx-auto">
+      <div class="font-black text-base">📝 MANOJ ONLINE CENTER — Counter Form</div>
+      <div class="text-[11px] text-blue-200">हाटा बाजार, गोरखपुर • अपनी जानकारी भरें → सीधा काउंटर कंप्यूटर पर जाएगा</div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-lg w-full mx-auto p-4">
+    <div id="form-card" class="bg-white rounded-2xl border border-slate-200 shadow-lg p-5 space-y-3.5">
+      <div class="text-xs bg-blue-50 border border-blue-200 rounded-xl p-3 text-blue-900 font-semibold">
+        अपनी सही जानकारी <strong>English (आधार के अनुसार)</strong> में भरें। Submit दबाते ही यह सीधा काउंटर पर Staff / Owner के कंप्यूटर में खुल जाएगा।
+      </div>
+
+      <form id="counter-intake-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">कौन सा फॉर्म भरवाना है? (Service) *</label>
+          <select id="cf-service" required class="inp font-bold">
+            <option value="CSC Digital Seva Service|https://digitalseva.csc.gov.in/">🏛️ CSC Digital Seva (कोई भी CSC सेवा)</option>
+            <option value="Ayushman Bharat / PMJAY|https://beneficiary.nha.gov.in/">🏥 Ayushman Card / PMJAY</option>
+            <option value="Passport (पासपोर्ट)|https://www.passportindia.gov.in/">🛂 Passport (पासपोर्ट आवेदन)</option>
+            <option value="Driving License (DL - Parivahan)|https://sarathi.parivahan.gov.in/">🚗 Driving License / Learning (Parivahan)</option>
+            <option value="PAN Card (NSDL)|https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html">🪪 PAN Card (नया / सुधार)</option>
+            <option value="Income / Caste / Domicile (UP e-District)|https://edistrict.up.gov.in/">📜 आय / जाति / निवास (UP e-District)</option>
+            <option value="Voter ID Card (ECI)|https://voters.eci.gov.in/">🗳️ Voter ID Card (वोटर कार्ड)</option>
+            <option value="PM-Kisan / Kisan Registry|https://pmkisan.gov.in/">🌾 PM-Kisan / किसान रजिस्ट्री</option>
+            <option value="Aadhaar Update / Appointment|https://myaadhaar.uidai.gov.in/">🆔 Aadhaar Update / Appointment</option>
+            <option value="Ration Card (UP FCS)|https://fcs.up.gov.in/">🍚 राशन कार्ड (UP FCS)</option>
+            <option value="Train Ticket (IRCTC)|https://www.irctc.co.in/">🚆 Train Ticket (IRCTC)</option>
+            <option value="UP Scholarship / Sarkari Form|https://scholarship.up.gov.in/">🎓 Scholarship / अन्य सरकारी फॉर्म</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">पूरा नाम (Full Name in English) *</label>
+            <input id="cf-name" required type="text" placeholder="e.g. Rahul Kumar Yadav" class="inp" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">मोबाइल नंबर (10 Digits) *</label>
+            <input id="cf-mobile" required type="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10 अंकों का नंबर" class="inp" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">पिता का नाम (Father's Name) *</label>
+            <input id="cf-father" required type="text" placeholder="Father Full Name" class="inp" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">माता का नाम (Mother's Name)</label>
+            <input id="cf-mother" type="text" placeholder="Mother Full Name" class="inp" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">जन्म तिथि (DOB) *</label>
+            <input id="cf-dob" required type="date" class="inp" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">लिंग (Gender) *</label>
+            <select id="cf-gender" class="inp">
+              <option value="Male">Male (पुरुष)</option>
+              <option value="Female">Female (महिला)</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">ईमेल (Email ID)</label>
+          <input id="cf-email" type="email" placeholder="example@gmail.com (optional)" class="inp" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">पूरा पता (Village / House / Post / Tehsil) *</label>
+          <textarea id="cf-address" required rows="2" placeholder="Gram, Post, Tehsil..." class="inp"></textarea>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">जिला (District) *</label>
+            <input id="cf-district" required type="text" value="Gorakhpur" class="inp" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">राज्य (State)</label>
+            <input id="cf-state" type="text" value="Uttar Pradesh" class="inp" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">PIN Code *</label>
+            <input id="cf-pin" required type="tel" pattern="[0-9]{6}" maxlength="6" placeholder="273001" class="inp" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">अन्य विवरण (Extra Details — e.g. Normal/Tatkal, Bike+Car DL)</label>
+          <input id="cf-notes" type="text" placeholder="कोई खास जानकारी हो तो लिखें" class="inp" />
+        </div>
+
+        <button id="cf-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow">🚀 Submit Form to Counter</button>
+      </form>
+      <div id="cf-msg" class="text-xs text-center font-bold text-rose-600"></div>
+    </div>
+
+    <div id="done-card" class="hidden bg-white rounded-2xl border-2 border-emerald-300 shadow-lg p-6 text-center space-y-3 mt-4">
+      <div class="text-4xl">✅</div>
+      <h2 class="text-xl font-black text-emerald-700">जानकारी काउंटर पर पहुँच गई!</h2>
+      <div id="done-token" class="inline-block px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 font-black text-[#0B1F4B] text-base"></div>
+      <p class="text-xs text-slate-600">अब काउंटर पर अपना टोकन नंबर बताएं — Staff / Owner तुरंत आपका सरकारी फॉर्म भरकर सबमिट कर देंगे।</p>
+      <button type="button" onclick="location.reload()" class="px-5 py-2.5 rounded-xl bg-[#0B1F4B] text-white font-bold text-xs">➕ दूसरा फॉर्म भरें</button>
+    </div>
+  </main>
+
+  <footer class="bg-[#071535] text-white text-center py-3 px-3 text-[11px]">
+    <span>MANOJ ONLINE CENTER • हाटा बाजार, गोरखपुर • </span>
+    <a href="https://instagram.com/asur9399" target="_blank" rel="noopener noreferrer" class="text-amber-300 font-bold underline">⚡ Design by Rudra: @asur9399</a>
+  </footer>
+
+  <script>
+    const API_URL = "APNA_GOOGLE_APPS_SCRIPT_EXEC_URL";
+    document.getElementById("counter-intake-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("cf-submit-btn");
+      const msg = document.getElementById("cf-msg");
+      btn.disabled = true; btn.textContent = "Submitting..."; msg.textContent = "";
+      const [service, portalUrl] = document.getElementById("cf-service").value.split("|");
+      const id = "FRM-" + Math.floor(1000 + Math.random() * 9000);
+      const payload = {
+        action: "counter_form_submit",
+        id,
+        service,
+        portalUrl,
+        fullName: document.getElementById("cf-name").value.trim(),
+        fatherName: document.getElementById("cf-father").value.trim(),
+        motherName: document.getElementById("cf-mother").value.trim(),
+        dob: document.getElementById("cf-dob").value,
+        gender: document.getElementById("cf-gender").value,
+        mobile: document.getElementById("cf-mobile").value.trim(),
+        email: document.getElementById("cf-email").value.trim(),
+        address: document.getElementById("cf-address").value.trim(),
+        district: document.getElementById("cf-district").value.trim(),
+        state: document.getElementById("cf-state").value.trim(),
+        pinCode: document.getElementById("cf-pin").value.trim(),
+        notes: document.getElementById("cf-notes").value.trim()
+      };
+      if (API_URL) {
+        try {
+          const r = await (await fetch(API_URL, { method: "POST", body: new URLSearchParams(payload) })).json();
+          if (!r.ok) { msg.textContent = r.error || "Submit failed"; btn.disabled = false; btn.textContent = "🚀 Submit Form to Counter"; return; }
+        } catch {
+          msg.textContent = "Internet problem — kripya dobara try karein"; btn.disabled = false; btn.textContent = "🚀 Submit Form to Counter"; return;
+        }
+      }
+      document.getElementById("form-card").classList.add("hidden");
+      document.getElementById("done-card").classList.remove("hidden");
+      document.getElementById("done-token").textContent = "Token: " + id + " (" + service + ")";
+    });
+  </script>
+</body>
+</html>
